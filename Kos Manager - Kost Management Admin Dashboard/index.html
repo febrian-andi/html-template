@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KosManager Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style type="text/tailwindcss">
+  :root {
+    --primary: #165DFF;
+    --primary-hover: #0E4BD9;
+    --foreground: #080C1A;
+    --secondary: #6A7686;
+    --muted: #EFF2F7;
+    --border: #F3F4F3;
+    --card-grey: #F1F3F6;
+    --success: #30B22D;
+    --error: #ED6B60;
+    --warning: #FED71F;
+    --font-sans: 'Lexend Deca', sans-serif;
+  }
+  @theme inline {
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-foreground: var(--foreground);
+    --color-secondary: var(--secondary);
+    --color-muted: var(--muted);
+    --color-border: var(--border);
+    --color-card-grey: var(--card-grey);
+    --color-success: var(--success);
+    --color-error: var(--error);
+    --color-warning: var(--warning);
+    --font-sans: var(--font-sans);
+  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  
+  .fade-enter { opacity: 0; transform: translateY(10px); }
+  .fade-enter-active { opacity: 1; transform: translateY(0); transition: opacity 300ms, transform 300ms; }
+  .page-section { display: none; }
+  .page-section.active { display: block; animation: fadeIn 0.4s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .animate-bounce-slow {
+    animation: bounce 2s ease-in-out infinite;
+  }
+</style>
+</head>
+<body class="font-sans bg-white min-h-screen text-foreground">
+
+<!-- Mobile Sidebar Overlay -->
+<div id="sidebar-overlay" class="fixed inset-0 bg-black/80 z-40 lg:hidden hidden" onclick="toggleSidebar()"></div>
+
+<div class="flex h-screen bg-muted overflow-hidden">
+  <!-- Sidebar -->
+  <aside id="sidebar" class="flex flex-col w-[280px] h-screen fixed left-0 z-50 bg-white border-r border-border transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+    <div class="flex items-center gap-3 h-[90px] px-6 border-b border-border">
+      <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
+        <i data-lucide="home" class="w-6 h-6 text-white"></i>
+      </div>
+      <h1 class="font-bold text-xl tracking-tight">KosManager</h1>
+    </div>
+
+    <nav class="flex flex-col p-5 gap-6 overflow-y-auto flex-1 scrollbar-hide">
+      <div>
+        <h3 class="font-bold text-xs text-secondary uppercase tracking-wider mb-4 px-2">Menu Utama</h3>
+        <div class="flex flex-col gap-1" id="nav-menu">
+          <a href="javascript:void(0)" onclick="switchPage('dashboard', this)" class="nav-item active flex items-center rounded-xl p-3.5 gap-3 bg-primary/10 text-primary font-semibold transition-all">
+            <i data-lucide="layout-dashboard" class="size-5"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="javascript:void(0)" onclick="switchPage('rooms', this)" class="nav-item flex items-center rounded-xl p-3.5 gap-3 text-secondary hover:bg-muted font-medium transition-all">
+            <i data-lucide="bed-double" class="size-5"></i>
+            <span>Manajemen Kamar</span>
+          </a>
+          <a href="javascript:void(0)" onclick="switchPage('tenants', this)" class="nav-item flex items-center rounded-xl p-3.5 gap-3 text-secondary hover:bg-muted font-medium transition-all">
+            <i data-lucide="users" class="size-5"></i>
+            <span>Data Penyewa</span>
+          </a>
+          <a href="javascript:void(0)" onclick="switchPage('payments', this)" class="nav-item flex items-center rounded-xl p-3.5 gap-3 text-secondary hover:bg-muted font-medium transition-all">
+            <i data-lucide="wallet" class="size-5"></i>
+            <span>Pembayaran</span>
+          </a>
+          <a href="javascript:void(0)" onclick="switchPage('reports', this)" class="nav-item flex items-center rounded-xl p-3.5 gap-3 text-secondary hover:bg-muted font-medium transition-all">
+            <i data-lucide="file-bar-chart" class="size-5"></i>
+            <span>Laporan</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-bold text-xs text-secondary uppercase tracking-wider mb-4 px-2">Lainnya</h3>
+        <div class="flex flex-col gap-1">
+          <a href="javascript:void(0)" onclick="switchPage('facilities', this)" class="nav-item flex items-center rounded-xl p-3.5 gap-3 text-secondary hover:bg-muted font-medium transition-all">
+            <i data-lucide="wifi" class="size-5"></i>
+            <span>Fasilitas</span>
+          </a>
+          <a href="javascript:void(0)" onclick="switchPage('complaints', this)" class="nav-item flex items-center rounded-xl p-3.5 gap-3 text-secondary hover:bg-muted font-medium transition-all">
+            <i data-lucide="message-square-warning" class="size-5"></i>
+            <span>Pengaduan</span>
+          </a>
+          <a href="javascript:void(0)" onclick="switchPage('announcements', this)" class="nav-item flex items-center rounded-xl p-3.5 gap-3 text-secondary hover:bg-muted font-medium transition-all">
+            <i data-lucide="bell" class="size-5"></i>
+            <span>Pengumuman</span>
+          </a>
+          <a href="javascript:void(0)" onclick="switchPage('users', this)" class="nav-item flex items-center rounded-xl p-3.5 gap-3 text-secondary hover:bg-muted font-medium transition-all">
+            <i data-lucide="user-cog" class="size-5"></i>
+            <span>Pengguna</span>
+          </a>
+          <a href="javascript:void(0)" onclick="switchPage('settings', this)" class="nav-item flex items-center rounded-xl p-3.5 gap-3 text-secondary hover:bg-muted font-medium transition-all">
+            <i data-lucide="settings" class="size-5"></i>
+            <span>Pengaturan</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 lg:ml-[280px] flex flex-col bg-white min-h-screen relative">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between h-[90px] border-b border-border bg-white px-5 md:px-8 sticky top-0 z-30">
+      <div class="flex items-center gap-4">
+        <button onclick="toggleSidebar()" class="lg:hidden size-10 flex items-center justify-center rounded-xl bg-muted hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer">
+          <i data-lucide="menu" class="size-5"></i>
+        </button>
+        <h2 id="page-title" class="font-bold text-2xl text-foreground">Dashboard</h2>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openSearchModal()" class="size-10 flex items-center justify-center rounded-xl hover:bg-muted transition-colors cursor-pointer text-secondary">
+          <i data-lucide="search" class="size-5"></i>
+        </button>
+        <button class="size-10 flex items-center justify-center rounded-xl hover:bg-muted transition-colors cursor-pointer text-secondary relative">
+          <i data-lucide="bell" class="size-5"></i>
+          <span class="absolute top-2 right-2 size-2 bg-error rounded-full border-2 border-white"></span>
+        </button>
+        <div class="hidden md:flex items-center gap-3 pl-4 border-l border-border ml-2">
+          <div class="text-right">
+            <p class="font-bold text-sm">Admin Kos</p>
+            <p class="text-secondary text-xs">Pemilik</p>
+          </div>
+          <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop" class="size-10 rounded-full object-cover ring-2 ring-border">
+        </div>
+      </div>
+    </header>
+
+    <!-- Content Pages Container -->
+    <div class="flex-1 overflow-y-auto p-5 md:p-8 bg-muted/30">
+      
+      <!-- PAGE 1: DASHBOARD -->
+      <div id="view-dashboard" class="page-section active">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+          <div class="flex flex-col rounded-2xl border border-border p-5 bg-white shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="size-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                <i data-lucide="bed-double" class="size-5"></i>
+              </div>
+              <span class="text-xs font-bold text-success bg-success/10 px-2 py-1 rounded-full">+2 bulan ini</span>
+            </div>
+            <p class="text-secondary text-sm font-medium">Total Kamar</p>
+            <h3 class="text-3xl font-bold text-foreground mt-1">24</h3>
+            <p class="text-xs text-secondary mt-2">20 Terisi / 4 Kosong</p>
+          </div>
+
+          <div class="flex flex-col rounded-2xl border border-border p-5 bg-white shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="size-10 bg-success/10 rounded-xl flex items-center justify-center text-success">
+                <i data-lucide="users" class="size-5"></i>
+              </div>
+              <span class="text-xs font-bold text-success bg-success/10 px-2 py-1 rounded-full">+5%</span>
+            </div>
+            <p class="text-secondary text-sm font-medium">Penyewa Aktif</p>
+            <h3 class="text-3xl font-bold text-foreground mt-1">20</h3>
+            <p class="text-xs text-secondary mt-2">Orang</p>
+          </div>
+
+          <div class="flex flex-col rounded-2xl border border-border p-5 bg-white shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="size-10 bg-warning/10 rounded-xl flex items-center justify-center text-warning">
+                <i data-lucide="wallet" class="size-5"></i>
+              </div>
+              <span class="text-xs font-bold text-success bg-success/10 px-2 py-1 rounded-full">+12%</span>
+            </div>
+            <p class="text-secondary text-sm font-medium">Pemasukan Bulan Ini</p>
+            <h3 class="text-3xl font-bold text-foreground mt-1">Rp 32jt</h3>
+            <p class="text-xs text-secondary mt-2">Target: Rp 35jt</p>
+          </div>
+
+          <div class="flex flex-col rounded-2xl border border-border p-5 bg-white shadow-sm hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="size-10 bg-error/10 rounded-xl flex items-center justify-center text-error">
+                <i data-lucide="alert-circle" class="size-5"></i>
+              </div>
+              <span class="text-xs font-bold text-error bg-error/10 px-2 py-1 rounded-full">3 Orang</span>
+            </div>
+            <p class="text-secondary text-sm font-medium">Tagihan Belum Bayar</p>
+            <h3 class="text-3xl font-bold text-foreground mt-1">Rp 4.5jt</h3>
+            <p class="text-xs text-secondary mt-2">Jatuh tempo minggu ini</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <div class="lg:col-span-2 rounded-2xl border border-border p-6 bg-white shadow-sm">
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="font-bold text-lg">Statistik Pemasukan</h3>
+              <select class="bg-muted px-3 py-1 rounded-lg text-xs font-medium outline-none">
+                <option>Tahun Ini</option>
+                <option>Bulan Ini</option>
+              </select>
+            </div>
+            <div class="h-[250px] w-full">
+              <canvas id="incomeChart"></canvas>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-border p-6 bg-white shadow-sm">
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="font-bold text-lg">Okupansi Kamar</h3>
+              <i data-lucide="pie-chart" class="size-5 text-secondary"></i>
+            </div>
+            <div class="h-[200px] flex justify-center relative">
+              <canvas id="occupancyChart"></canvas>
+              <div class="absolute inset-0 flex items-center justify-center flex-col pointer-events-none">
+                <span class="text-3xl font-bold text-foreground">83%</span>
+                <span class="text-xs text-secondary">Terisi</span>
+              </div>
+            </div>
+            <div class="mt-6 flex justify-center gap-4">
+              <div class="flex items-center gap-2">
+                <span class="size-3 rounded-full bg-primary"></span>
+                <span class="text-xs font-medium text-secondary">Terisi</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="size-3 rounded-full bg-muted"></span>
+                <span class="text-xs font-medium text-secondary">Kosong</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-border bg-white shadow-sm overflow-hidden">
+          <div class="p-6 border-b border-border flex justify-between items-center">
+            <h3 class="font-bold text-lg">Aktivitas Terbaru</h3>
+            <button class="text-primary text-sm font-semibold hover:underline cursor-pointer">Lihat Semua</button>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-4 p-4 hover:bg-card-grey transition-colors border-b border-border last:border-0">
+              <div class="size-10 rounded-full bg-success/10 flex items-center justify-center flex-shrink-0">
+                <i data-lucide="check" class="size-5 text-success"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">Pembayaran Diterima - Kamar 102</p>
+                <p class="text-xs text-secondary">Budi Santoso membayar sewa bulan Maret</p>
+              </div>
+              <span class="text-xs font-medium text-secondary whitespace-nowrap">2 jam lalu</span>
+            </div>
+            <div class="flex items-center gap-4 p-4 hover:bg-card-grey transition-colors border-b border-border last:border-0">
+              <div class="size-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <i data-lucide="user-plus" class="size-5 text-primary"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">Penyewa Baru Masuk</p>
+                <p class="text-xs text-secondary">Siti Aminah menempati Kamar 201</p>
+              </div>
+              <span class="text-xs font-medium text-secondary whitespace-nowrap">Hari ini</span>
+            </div>
+            <div class="flex items-center gap-4 p-4 hover:bg-card-grey transition-colors border-b border-border last:border-0">
+              <div class="size-10 rounded-full bg-warning/10 flex items-center justify-center flex-shrink-0">
+                <i data-lucide="wrench" class="size-5 text-warning"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate">Laporan Kerusakan</p>
+                <p class="text-xs text-secondary">AC Kamar 105 tidak dingin</p>
+              </div>
+              <span class="text-xs font-medium text-secondary whitespace-nowrap">Kemarin</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 2: ROOM MANAGEMENT -->
+      <div id="view-rooms" class="page-section">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input type="text" id="roomSearch" placeholder="Cari nomor kamar..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" oninput="filterRooms()">
+          </div>
+          <div class="flex gap-3">
+             <select id="roomStatusFilter" onchange="filterRooms()" class="bg-white border border-border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20 text-sm font-medium">
+               <option value="all">Semua Status</option>
+               <option value="terisi">Terisi</option>
+               <option value="kosong">Kosong</option>
+               <option value="maintenance">Maintenance</option>
+             </select>
+             <button onclick="document.getElementById('add-room-modal').classList.remove('hidden'); document.getElementById('add-room-modal').classList.add('flex')" class="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all cursor-pointer">
+               <i data-lucide="plus" class="size-5"></i>
+               <span class="hidden sm:inline">Tambah Kamar</span>
+             </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-muted/50 border-b border-border">
+                <tr>
+                  <th class="p-4 font-semibold text-sm text-secondary w-[100px]">No. Kamar</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Tipe</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Harga / Bulan</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Status</th>
+                  <th class="p-4 font-semibold text-sm text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="roomsTableBody">
+                <tr data-item-id="101" data-status="terisi" data-searchable="101 VIP AC" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 font-bold text-foreground">101</td>
+                  <td class="p-4 text-sm">VIP (AC, TV, WiFi)</td>
+                  <td class="p-4 text-sm font-medium">Rp 2.500.000</td>
+                  <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Terisi</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="openEditRoomModal(this)" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+                    <button onclick="deleteRoom(this)" class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr data-item-id="102" data-status="terisi" data-searchable="102 Reguler" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 font-bold text-foreground">102</td>
+                  <td class="p-4 text-sm">Reguler (Kipas, WiFi)</td>
+                  <td class="p-4 text-sm font-medium">Rp 1.200.000</td>
+                  <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Terisi</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="openEditRoomModal(this)" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+                    <button onclick="deleteRoom(this)" class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr data-item-id="103" data-status="kosong" data-searchable="103 Reguler" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 font-bold text-foreground">103</td>
+                  <td class="p-4 text-sm">Reguler (Kipas, WiFi)</td>
+                  <td class="p-4 text-sm font-medium">Rp 1.200.000</td>
+                  <td class="p-4"><span class="bg-secondary/10 text-secondary px-3 py-1 rounded-full text-xs font-semibold">Kosong</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="openEditRoomModal(this)" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+                    <button onclick="deleteRoom(this)" class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr data-item-id="104" data-status="maintenance" data-searchable="104 VIP AC" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 font-bold text-foreground">104</td>
+                  <td class="p-4 text-sm">VIP (AC, TV, WiFi)</td>
+                  <td class="p-4 text-sm font-medium">Rp 2.500.000</td>
+                  <td class="p-4"><span class="bg-warning/10 text-warning px-3 py-1 rounded-full text-xs font-semibold">Maintenance</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="openEditRoomModal(this)" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+                    <button onclick="deleteRoom(this)" class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr data-item-id="105" data-status="kosong" data-searchable="105 Reguler" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 font-bold text-foreground">105</td>
+                  <td class="p-4 text-sm">Reguler (Kipas, WiFi)</td>
+                  <td class="p-4 text-sm font-medium">Rp 1.200.000</td>
+                  <td class="p-4"><span class="bg-secondary/10 text-secondary px-3 py-1 rounded-full text-xs font-semibold">Kosong</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="openEditRoomModal(this)" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+                    <button onclick="deleteRoom(this)" class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr data-item-id="106" data-status="maintenance" data-searchable="106 VIP" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 font-bold text-foreground">106</td>
+                  <td class="p-4 text-sm">VIP (AC, TV, WiFi)</td>
+                  <td class="p-4 text-sm font-medium">Rp 2.500.000</td>
+                  <td class="p-4"><span class="bg-warning/10 text-warning px-3 py-1 rounded-full text-xs font-semibold">Maintenance</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="openEditRoomModal(this)" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+                    <button onclick="deleteRoom(this)" class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span class="text-sm text-secondary">Menampilkan 1-6 dari 24 kamar</span>
+            <div class="flex items-center gap-2">
+              <button class="size-9 rounded-lg border border-border flex items-center justify-center hover:bg-muted disabled:opacity-50 cursor-pointer"><i data-lucide="chevron-left" class="size-4"></i></button>
+              <button class="size-9 rounded-lg bg-primary text-white flex items-center justify-center font-bold text-sm">1</button>
+              <button class="size-9 rounded-lg border border-border flex items-center justify-center hover:bg-muted text-sm cursor-pointer">2</button>
+              <button class="size-9 rounded-lg border border-border flex items-center justify-center hover:bg-muted text-sm cursor-pointer">3</button>
+              <button class="size-9 rounded-lg border border-border flex items-center justify-center hover:bg-muted disabled:opacity-50 cursor-pointer"><i data-lucide="chevron-right" class="size-4"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 3: TENANT MANAGEMENT -->
+      <div id="view-tenants" class="page-section">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input type="text" id="tenantSearch" placeholder="Cari nama penyewa..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" oninput="filterTenants()">
+          </div>
+          <div class="flex gap-3">
+             <select id="tenantStatusFilter" onchange="filterTenants()" class="bg-white border border-border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20 text-sm font-medium">
+               <option value="all">Status Pembayaran</option>
+               <option value="lunas">Lunas</option>
+               <option value="menunggak">Menunggak</option>
+             </select>
+             <button onclick="document.getElementById('add-tenant-modal').classList.remove('hidden'); document.getElementById('add-tenant-modal').classList.add('flex')" class="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all cursor-pointer">
+               <i data-lucide="user-plus" class="size-5"></i>
+               <span class="hidden sm:inline">Tambah Penyewa</span>
+             </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-muted/50 border-b border-border">
+                <tr>
+                  <th class="p-4 font-semibold text-sm text-secondary">Nama Penyewa</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Kamar</th>
+                  <th class="p-4 font-semibold text-sm text-secondary hidden md:table-cell">Kontak</th>
+                  <th class="p-4 font-semibold text-sm text-secondary hidden lg:table-cell">Tgl Masuk</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Status Bayar</th>
+                  <th class="p-4 font-semibold text-sm text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tenantsTableBody">
+                <tr data-item-id="t1" data-status="lunas" data-searchable="Budi Santoso" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4">
+                    <div class="flex items-center gap-3">
+                      <div class="size-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">BS</div>
+                      <span class="font-semibold text-foreground">Budi Santoso</span>
+                    </div>
+                  </td>
+                  <td class="p-4 text-sm font-medium">101</td>
+                  <td class="p-4 text-sm text-secondary hidden md:table-cell">0812-3456-7890</td>
+                  <td class="p-4 text-sm text-secondary hidden lg:table-cell">12 Jan 2023</td>
+                  <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Lunas</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="showToast('Detail dibuka')" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="eye" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr data-item-id="t2" data-status="menunggak" data-searchable="Andi Pratama" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4">
+                    <div class="flex items-center gap-3">
+                      <div class="size-9 rounded-full bg-error/10 text-error flex items-center justify-center font-bold text-xs">AP</div>
+                      <span class="font-semibold text-foreground">Andi Pratama</span>
+                    </div>
+                  </td>
+                  <td class="p-4 text-sm font-medium">105</td>
+                  <td class="p-4 text-sm text-secondary hidden md:table-cell">0899-8877-6655</td>
+                  <td class="p-4 text-sm text-secondary hidden lg:table-cell">01 Feb 2023</td>
+                  <td class="p-4"><span class="bg-error/10 text-error px-3 py-1 rounded-full text-xs font-semibold">Menunggak</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="showToast('Detail dibuka')" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="eye" class="size-4"></i></button>
+                    <button class="p-2 text-secondary hover:text-warning transition-colors cursor-pointer" title="Ingatkan"><i data-lucide="bell-ring" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr data-item-id="t3" data-status="lunas" data-searchable="Siti Aminah" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4">
+                    <div class="flex items-center gap-3">
+                      <div class="size-9 rounded-full bg-warning/10 text-warning flex items-center justify-center font-bold text-xs">SA</div>
+                      <span class="font-semibold text-foreground">Siti Aminah</span>
+                    </div>
+                  </td>
+                  <td class="p-4 text-sm font-medium">201</td>
+                  <td class="p-4 text-sm text-secondary hidden md:table-cell">0856-7788-9900</td>
+                  <td class="p-4 text-sm text-secondary hidden lg:table-cell">15 Mar 2023</td>
+                  <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Lunas</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="showToast('Detail dibuka')" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="eye" class="size-4"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 4: PAYMENTS (Transactions Table) -->
+      <div id="view-payments" class="page-section">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input type="text" placeholder="Cari ID transaksi atau nama..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all">
+          </div>
+          <div class="flex gap-3">
+             <select class="bg-white border border-border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20 text-sm font-medium">
+               <option value="all">Semua Status</option>
+               <option value="lunas">Lunas</option>
+               <option value="belum">Belum Bayar</option>
+             </select>
+             <button class="bg-white border border-border hover:bg-muted text-foreground px-5 py-3 rounded-xl font-semibold flex items-center gap-2 transition-all cursor-pointer">
+               <i data-lucide="upload" class="size-5"></i>
+               <span class="hidden sm:inline">Upload Bukti</span>
+             </button>
+             <button class="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all cursor-pointer">
+               <i data-lucide="plus-circle" class="size-5"></i>
+               <span class="hidden sm:inline">Tambah Pembayaran</span>
+             </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-muted/50 border-b border-border">
+                <tr>
+                  <th class="p-4 font-semibold text-sm text-secondary">ID Transaksi</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Nama Penyewa</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Kamar</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Bulan Tagihan</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Jumlah Bayar</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Status</th>
+                  <th class="p-4 font-semibold text-sm text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 text-sm font-medium text-secondary">#INV-2023-001</td>
+                  <td class="p-4 font-semibold text-foreground">Budi Santoso</td>
+                  <td class="p-4 text-sm">101</td>
+                  <td class="p-4 text-sm">Oktober 2023</td>
+                  <td class="p-4 text-sm font-medium">Rp 2.500.000</td>
+                  <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Lunas</span></td>
+                  <td class="p-4 text-right">
+                    <button class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer" title="Lihat Invoice"><i data-lucide="file-text" class="size-4"></i></button>
+                    <button class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer" title="Download"><i data-lucide="download" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 text-sm font-medium text-secondary">#INV-2023-002</td>
+                  <td class="p-4 font-semibold text-foreground">Siti Aminah</td>
+                  <td class="p-4 text-sm">201</td>
+                  <td class="p-4 text-sm">Oktober 2023</td>
+                  <td class="p-4 text-sm font-medium">Rp 1.500.000</td>
+                  <td class="p-4"><span class="bg-warning/10 text-warning px-3 py-1 rounded-full text-xs font-semibold">Belum Bayar</span></td>
+                  <td class="p-4 text-right">
+                    <button class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer" title="Kirim Pengingat"><i data-lucide="bell" class="size-4"></i></button>
+                    <button class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer" title="Edit"><i data-lucide="edit-3" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 text-sm font-medium text-secondary">#INV-2023-003</td>
+                  <td class="p-4 font-semibold text-foreground">Andi Pratama</td>
+                  <td class="p-4 text-sm">105</td>
+                  <td class="p-4 text-sm">Oktober 2023</td>
+                  <td class="p-4 text-sm font-medium">Rp 1.200.000</td>
+                  <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Lunas</span></td>
+                  <td class="p-4 text-right">
+                    <button class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer" title="Lihat Invoice"><i data-lucide="file-text" class="size-4"></i></button>
+                    <button class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer" title="Download"><i data-lucide="download" class="size-4"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 5: REPORTS (Analytics & Summary) -->
+      <div id="view-reports" class="page-section">
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <div class="bg-white p-6 rounded-2xl border border-border shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="p-3 bg-primary/10 rounded-xl text-primary"><i data-lucide="wallet" class="size-6"></i></div>
+              <span class="text-xs font-bold text-success bg-success/10 px-2.5 py-1 rounded-full">+12.5%</span>
+            </div>
+            <div>
+              <p class="text-secondary text-sm font-medium mb-1">Total Pemasukan</p>
+              <h3 class="text-2xl font-bold text-foreground">Rp 48.500.000</h3>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-border shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="p-3 bg-success/10 rounded-xl text-success"><i data-lucide="check-circle-2" class="size-6"></i></div>
+              <span class="text-xs font-bold text-secondary bg-muted px-2.5 py-1 rounded-full">Bulan Ini</span>
+            </div>
+            <div>
+              <p class="text-secondary text-sm font-medium mb-1">Pembayaran Lunas</p>
+              <h3 class="text-2xl font-bold text-foreground">22 Transaksi</h3>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-border shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div class="p-3 bg-error/10 rounded-xl text-error"><i data-lucide="alert-circle" class="size-6"></i></div>
+              <span class="text-xs font-bold text-error bg-error/10 px-2.5 py-1 rounded-full">Action Needed</span>
+            </div>
+            <div>
+              <p class="text-secondary text-sm font-medium mb-1">Belum Lunas</p>
+              <h3 class="text-2xl font-bold text-foreground">6 Transaksi</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="bg-white p-6 rounded-2xl border border-border shadow-sm mb-6">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="font-bold text-lg text-foreground">Analitik Pemasukan</h3>
+              <p class="text-secondary text-sm">Grafik pemasukan dalam 6 bulan terakhir</p>
+            </div>
+            <button class="p-2 hover:bg-muted rounded-lg transition-colors"><i data-lucide="more-horizontal" class="size-5 text-secondary"></i></button>
+          </div>
+          <div class="h-[320px] w-full">
+            <canvas id="reportsIncomeChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Table Section Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="font-bold text-lg text-foreground">Laporan Bulanan</h3>
+            <p class="text-secondary text-sm">Ringkasan keuangan per bulan</p>
+          </div>
+          <div class="flex gap-3">
+             <select class="bg-white border border-border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20 text-sm font-medium">
+               <option value="2023">Tahun 2023</option>
+               <option value="2022">Tahun 2022</option>
+             </select>
+             <button class="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all cursor-pointer">
+               <i data-lucide="download" class="size-5"></i>
+               <span class="hidden sm:inline">Export Laporan</span>
+             </button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-muted/50 border-b border-border">
+                <tr>
+                  <th class="p-4 font-semibold text-sm text-secondary">Bulan</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Total Tagihan</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Terbayar</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Menunggak</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Total Pemasukan</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Status</th>
+                  <th class="p-4 font-semibold text-sm text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 font-semibold text-foreground">Oktober 2023</td>
+                  <td class="p-4 text-sm font-medium">28 Transaksi</td>
+                  <td class="p-4 text-sm text-success font-medium">22 Lunas</td>
+                  <td class="p-4 text-sm text-error font-medium">6 Belum</td>
+                  <td class="p-4 text-sm font-bold">Rp 48.500.000</td>
+                  <td class="p-4"><span class="bg-warning/10 text-warning px-3 py-1 rounded-full text-xs font-semibold">Proses</span></td>
+                  <td class="p-4 text-right">
+                    <button class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="eye" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4 font-semibold text-foreground">September 2023</td>
+                  <td class="p-4 text-sm font-medium">28 Transaksi</td>
+                  <td class="p-4 text-sm text-success font-medium">28 Lunas</td>
+                  <td class="p-4 text-sm text-secondary font-medium">0 Belum</td>
+                  <td class="p-4 text-sm font-bold">Rp 52.100.000</td>
+                  <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Selesai</span></td>
+                  <td class="p-4 text-right">
+                    <button class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="eye" class="size-4"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 6: FACILITIES MANAGEMENT -->
+      <div id="view-facilities" class="page-section">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input type="text" id="facilitySearch" placeholder="Cari fasilitas..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" oninput="filterFacilities()">
+          </div>
+          <div class="flex gap-3">
+             <select id="facilityConditionFilter" onchange="filterFacilities()" class="bg-white border border-border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20 text-sm font-medium">
+               <option value="all">Semua Kondisi</option>
+               <option value="baik">Baik</option>
+               <option value="rusak">Rusak</option>
+               <option value="perbaikan">Perbaikan</option>
+             </select>
+             <button onclick="document.getElementById('add-facility-modal').classList.remove('hidden'); document.getElementById('add-facility-modal').classList.add('flex')" class="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all cursor-pointer">
+               <i data-lucide="plus" class="size-5"></i>
+               <span class="hidden sm:inline">Tambah Fasilitas</span>
+             </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-muted/50 border-b border-border">
+                <tr>
+                  <th class="p-4 font-semibold text-sm text-secondary">Nama Fasilitas</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Jenis</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Kondisi</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Status</th>
+                  <th class="p-4 font-semibold text-sm text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="facilitiesTableBody">
+                <tr data-condition="baik" data-searchable="WiFi Router Lt 1" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4">
+                    <div class="flex items-center gap-3">
+                      <div class="size-9 rounded-full bg-primary/10 text-primary flex items-center justify-center"><i data-lucide="wifi" class="size-4"></i></div>
+                      <span class="font-semibold text-foreground">WiFi Router Lt 1</span>
+                    </div>
+                  </td>
+                  <td class="p-4 text-sm text-secondary">Umum</td>
+                  <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Baik</span></td>
+                  <td class="p-4"><span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-semibold">Aktif</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="showToast('Edit Mode')" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+                    <button class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+                  </td>
+                </tr>
+                <tr data-condition="rusak" data-searchable="Dispenser Pantry" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4">
+                    <div class="flex items-center gap-3">
+                      <div class="size-9 rounded-full bg-error/10 text-error flex items-center justify-center"><i data-lucide="glass-water" class="size-4"></i></div>
+                      <span class="font-semibold text-foreground">Dispenser Pantry</span>
+                    </div>
+                  </td>
+                  <td class="p-4 text-sm text-secondary">Umum</td>
+                  <td class="p-4"><span class="bg-error/10 text-error px-3 py-1 rounded-full text-xs font-semibold">Rusak</span></td>
+                  <td class="p-4"><span class="bg-secondary/10 text-secondary px-3 py-1 rounded-full text-xs font-semibold">Non-Aktif</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="showToast('Edit Mode')" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+                    <button class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 7: COMPLAINTS MANAGEMENT -->
+      <div id="view-complaints" class="page-section">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input type="text" id="complaintSearch" placeholder="Cari nama penyewa atau keluhan..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" oninput="filterComplaints()">
+          </div>
+          <div class="flex gap-3">
+             <select id="complaintStatusFilter" onchange="filterComplaints()" class="bg-white border border-border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20 text-sm font-medium">
+               <option value="all">Semua Status</option>
+               <option value="open">Open</option>
+               <option value="process">Process</option>
+               <option value="done">Done</option>
+             </select>
+             <button onclick="showToast('Fitur tambah pengaduan coming soon')" class="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all cursor-pointer">
+               <i data-lucide="plus" class="size-5"></i>
+               <span class="hidden sm:inline">Buat Pengaduan</span>
+             </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-muted/50 border-b border-border">
+                <tr>
+                  <th class="p-4 font-semibold text-sm text-secondary">Nama Penyewa</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Kamar</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Jenis Keluhan</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Tanggal Laporan</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Status</th>
+                  <th class="p-4 font-semibold text-sm text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="complaintsTableBody">
+                <tr data-status="open" data-searchable="Budi Santoso AC Bocor" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4">
+                    <div class="flex items-center gap-3">
+                      <div class="size-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">BS</div>
+                      <span class="font-semibold text-foreground">Budi Santoso</span>
+                    </div>
+                  </td>
+                  <td class="p-4 text-sm font-medium">101</td>
+                  <td class="p-4 text-sm text-secondary">AC Bocor</td>
+                  <td class="p-4 text-sm text-secondary">12 Okt 2023</td>
+                  <td class="p-4"><span class="bg-error/10 text-error px-3 py-1 rounded-full text-xs font-semibold">Open</span></td>
+                  <td class="p-4 text-right flex justify-end gap-2">
+                    <button onclick="showToast('Detail pengaduan')" class="bg-primary/10 text-primary px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-primary hover:text-white transition-colors cursor-pointer">Detail</button>
+                    <button onclick="showToast('Status diupdate')" class="bg-secondary/10 text-secondary px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-secondary hover:text-white transition-colors cursor-pointer">Update Status</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 8: ANNOUNCEMENTS -->
+      <div id="view-announcements" class="page-section">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input type="text" id="announcementSearch" placeholder="Cari judul pengumuman..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" oninput="filterAnnouncements()">
+          </div>
+          <div class="flex gap-3">
+             <select id="announcementStatusFilter" onchange="filterAnnouncements()" class="bg-white border border-border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20 text-sm font-medium">
+               <option value="all">Semua Status</option>
+               <option value="aktif">Aktif</option>
+               <option value="nonaktif">Non-Aktif</option>
+             </select>
+             <button onclick="document.getElementById('add-announcement-modal').classList.remove('hidden'); document.getElementById('add-announcement-modal').classList.add('flex')" class="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all cursor-pointer">
+               <i data-lucide="plus" class="size-5"></i>
+               <span class="hidden sm:inline">Tambah Pengumuman</span>
+             </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-muted/50 border-b border-border">
+                <tr>
+                  <th class="p-4 font-semibold text-sm text-secondary">Judul Pengumuman</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Tanggal Posting</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Target</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Status</th>
+                  <th class="p-4 font-semibold text-sm text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="announcementsTableBody">
+                <tr data-status="aktif" data-searchable="Jadwal Pembersihan AC" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4">
+                    <div class="flex items-center gap-3">
+                      <div class="size-9 rounded-full bg-primary/10 text-primary flex items-center justify-center"><i data-lucide="info" class="size-4"></i></div>
+                      <div>
+                        <p class="font-semibold text-foreground">Jadwal Pembersihan AC</p>
+                        <p class="text-xs text-secondary">Akan dilakukan pada tgl 25...</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="p-4 text-sm text-secondary">20 Okt 2023</td>
+                  <td class="p-4 text-sm text-secondary">Semua Penghuni</td>
+                  <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Aktif</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="showToast('Edit Pengumuman')" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+                    <button onclick="showToast('Hapus Pengumuman', 'error')" class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 9: USER MANAGEMENT -->
+      <div id="view-users" class="page-section">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-secondary"></i>
+            <input type="text" id="userSearch" placeholder="Cari nama atau email..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" oninput="filterUsers()">
+          </div>
+          <div class="flex gap-3">
+             <select id="userRoleFilter" onchange="filterUsers()" class="bg-white border border-border rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20 text-sm font-medium">
+               <option value="all">Semua Role</option>
+               <option value="owner">Owner</option>
+               <option value="admin">Admin</option>
+               <option value="staff">Staff</option>
+             </select>
+             <button onclick="document.getElementById('add-user-modal').classList.remove('hidden'); document.getElementById('add-user-modal').classList.add('flex')" class="bg-primary hover:bg-primary-hover text-white px-5 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 transition-all cursor-pointer">
+               <i data-lucide="user-plus" class="size-5"></i>
+               <span class="hidden sm:inline">Tambah Pengguna</span>
+             </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-border overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-muted/50 border-b border-border">
+                <tr>
+                  <th class="p-4 font-semibold text-sm text-secondary">Nama Pengguna</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Email</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Role</th>
+                  <th class="p-4 font-semibold text-sm text-secondary">Status</th>
+                  <th class="p-4 font-semibold text-sm text-secondary text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <tr data-role="owner" data-searchable="Admin Kos admin@kosmanager.com" class="border-b border-border hover:bg-card-grey/50 transition-colors">
+                  <td class="p-4">
+                    <div class="flex items-center gap-3">
+                      <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop" class="size-9 rounded-full object-cover">
+                      <span class="font-semibold text-foreground">Admin Kos</span>
+                    </div>
+                  </td>
+                  <td class="p-4 text-sm text-secondary">admin@kosmanager.com</td>
+                  <td class="p-4"><span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold uppercase">Owner</span></td>
+                  <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Aktif</span></td>
+                  <td class="p-4 text-right">
+                    <button onclick="showToast('Edit User')" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 10: SETTINGS -->
+      <div id="view-settings" class="page-section">
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-white rounded-2xl border border-border p-6 shadow-sm">
+            <h3 class="font-bold text-lg mb-4 text-foreground">Identitas Kos</h3>
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="flex flex-col items-center gap-3">
+                <div class="size-32 rounded-2xl bg-muted border-2 border-dashed border-secondary/30 flex flex-col items-center justify-center text-secondary hover:bg-muted/70 cursor-pointer transition-colors relative overflow-hidden group">
+                  <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=200&h=200&fit=crop" class="absolute inset-0 w-full h-full object-cover opacity-100 group-hover:opacity-50 transition-opacity">
+                  <div class="z-10 flex flex-col items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i data-lucide="upload-cloud" class="size-8 mb-1"></i>
+                    <span class="text-xs font-semibold">Ubah Logo</span>
+                  </div>
+                </div>
+                <p class="text-xs text-secondary text-center">Format: PNG, JPG<br>Max: 2MB</p>
+              </div>
+              <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-medium text-secondary mb-2">Nama Kos</label>
+                  <input type="text" value="KosManager Residence" class="w-full px-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-medium text-secondary mb-2">Alamat Lengkap</label>
+                  <textarea class="w-full px-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 outline-none h-24 resize-none transition-all">Jl. Kebon Jeruk No. 12, Jakarta Barat, DKI Jakarta 11530</textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-secondary mb-2">No. Telepon / WhatsApp</label>
+                  <input type="text" value="0812-3456-7890" class="w-full px-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-secondary mb-2">Email Pengelola</label>
+                  <input type="email" value="admin@kosmanager.com" class="w-full px-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-border p-6 shadow-sm">
+            <h3 class="font-bold text-lg mb-4 text-foreground">Pengaturan Pembayaran</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-sm font-medium text-secondary mb-2">Tanggal Jatuh Tempo</label>
+                <div class="relative">
+                  <select class="w-full px-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer">
+                    <option value="1">Tanggal 1 setiap bulan</option>
+                    <option value="5">Tanggal 5 setiap bulan</option>
+                    <option value="10">Tanggal 10 setiap bulan</option>
+                    <option value="custom">Sesuai tanggal masuk</option>
+                  </select>
+                  <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-secondary pointer-events-none"></i>
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-secondary mb-2">Denda Keterlambatan (per hari)</label>
+                <div class="relative">
+                  <span class="absolute left-4 top-1/2 -translate-y-1/2 text-secondary font-medium">Rp</span>
+                  <input type="number" value="0" class="w-full pl-12 pr-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+                </div>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-secondary mb-2">Informasi Rekening Pembayaran</label>
+                <textarea class="w-full px-4 py-3 rounded-xl border border-border bg-white focus:ring-2 focus:ring-primary/20 outline-none h-24 resize-none transition-all" placeholder="Contoh: BCA 1234567890 a.n Budi">BCA 1234567890 a.n KosManager</textarea>
+                <p class="text-xs text-secondary mt-1">Informasi ini akan ditampilkan pada tagihan penyewa.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pb-8">
+            <button onclick="showToast('Pengaturan berhasil disimpan')" class="bg-primary hover:bg-primary-hover text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all transform hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-2">
+              <i data-lucide="save" class="size-5"></i>
+              <span>Simpan Perubahan</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- MODALS -->
+
+<!-- Add Room Modal -->
+<div id="add-room-modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl transform transition-all">
+    <div class="p-6 border-b border-border flex justify-between items-center">
+      <h3 class="font-bold text-lg">Tambah Kamar Baru</h3>
+      <button onclick="document.getElementById('add-room-modal').classList.add('hidden'); document.getElementById('add-room-modal').classList.remove('flex')" class="text-secondary hover:text-foreground cursor-pointer"><i data-lucide="x" class="size-6"></i></button>
+    </div>
+    <div class="p-6 flex flex-col gap-4">
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Nomor Kamar</label>
+        <input type="text" id="inputRoomNo" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="Contoh: 105">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Tipe Kamar</label>
+        <div class="relative">
+          <select id="selectRoomType" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer">
+            <option>Reguler (Kipas, WiFi)</option>
+            <option>VIP (AC, TV, WiFi)</option>
+            <option>VVIP (AC, TV, Kulkas, Dapur)</option>
+          </select>
+          <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-secondary pointer-events-none"></i>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Harga per Bulan</label>
+        <input type="number" id="inputRoomPrice" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="Rp 0">
+      </div>
+    </div>
+    <div class="p-6 border-t border-border flex gap-3">
+      <button onclick="document.getElementById('add-room-modal').classList.add('hidden'); document.getElementById('add-room-modal').classList.remove('flex')" class="flex-1 py-3 rounded-full border border-border font-semibold hover:bg-muted transition-colors cursor-pointer">Batal</button>
+      <button onclick="confirmAddRoom()" class="flex-1 py-3 rounded-full bg-primary text-white font-bold hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all cursor-pointer">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Room Modal -->
+<div id="edit-room-modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl transform transition-all">
+    <div class="p-6 border-b border-border flex justify-between items-center">
+      <h3 class="font-bold text-lg">Edit Data Kamar</h3>
+      <button onclick="document.getElementById('edit-room-modal').classList.add('hidden'); document.getElementById('edit-room-modal').classList.remove('flex')" class="text-secondary hover:text-foreground cursor-pointer"><i data-lucide="x" class="size-6"></i></button>
+    </div>
+    <div class="p-6 flex flex-col gap-4">
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Nomor Kamar</label>
+        <input type="text" id="editRoomNo" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all" readonly>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Tipe Kamar</label>
+        <div class="relative">
+          <select id="selectEditRoomType" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer">
+            <option>Reguler (Kipas, WiFi)</option>
+            <option>VIP (AC, TV, WiFi)</option>
+            <option>VVIP (AC, TV, Kulkas, Dapur)</option>
+          </select>
+          <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-secondary pointer-events-none"></i>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Harga per Bulan</label>
+        <input type="number" id="editRoomPrice" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Status</label>
+        <div class="relative">
+          <select id="selectEditRoomStatus" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer">
+            <option value="terisi">Terisi</option>
+            <option value="kosong">Kosong</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+          <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-secondary pointer-events-none"></i>
+        </div>
+      </div>
+    </div>
+    <div class="p-6 border-t border-border flex gap-3">
+      <button onclick="document.getElementById('edit-room-modal').classList.add('hidden'); document.getElementById('edit-room-modal').classList.remove('flex')" class="flex-1 py-3 rounded-full border border-border font-semibold hover:bg-muted transition-colors cursor-pointer">Batal</button>
+      <button onclick="document.getElementById('edit-room-modal').classList.add('hidden'); document.getElementById('edit-room-modal').classList.remove('flex'); showToast('Perubahan disimpan')" class="flex-1 py-3 rounded-full bg-primary text-white font-bold hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all cursor-pointer">Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Tenant Modal -->
+<div id="add-tenant-modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl transform transition-all">
+    <div class="p-6 border-b border-border flex justify-between items-center">
+      <h3 class="font-bold text-lg">Tambah Penyewa Baru</h3>
+      <button onclick="document.getElementById('add-tenant-modal').classList.add('hidden'); document.getElementById('add-tenant-modal').classList.remove('flex')" class="text-secondary hover:text-foreground cursor-pointer"><i data-lucide="x" class="size-6"></i></button>
+    </div>
+    <div class="p-6 flex flex-col gap-4">
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Nama Lengkap</label>
+        <input type="text" id="inputTenantName" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="Nama penyewa">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Pilih Kamar</label>
+        <div class="relative">
+          <select id="selectTenantRoom" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer">
+            <option>103 - Reguler (Kosong)</option>
+            <option>106 - VIP (Kosong)</option>
+          </select>
+          <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-secondary pointer-events-none"></i>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Nomor HP / WhatsApp</label>
+        <input type="text" id="inputTenantContact" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="08...">
+      </div>
+    </div>
+    <div class="p-6 border-t border-border flex gap-3">
+      <button onclick="document.getElementById('add-tenant-modal').classList.add('hidden'); document.getElementById('add-tenant-modal').classList.remove('flex')" class="flex-1 py-3 rounded-full border border-border font-semibold hover:bg-muted transition-colors cursor-pointer">Batal</button>
+      <button onclick="confirmAddTenant()" class="flex-1 py-3 rounded-full bg-primary text-white font-bold hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all cursor-pointer">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Facility Modal -->
+<div id="add-facility-modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl transform transition-all">
+    <div class="p-6 border-b border-border flex justify-between items-center">
+      <h3 class="font-bold text-lg">Tambah Fasilitas</h3>
+      <button onclick="document.getElementById('add-facility-modal').classList.add('hidden'); document.getElementById('add-facility-modal').classList.remove('flex')" class="text-secondary hover:text-foreground cursor-pointer"><i data-lucide="x" class="size-6"></i></button>
+    </div>
+    <div class="p-6 flex flex-col gap-4">
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Nama Fasilitas</label>
+        <input type="text" id="inputFacilityName" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="Contoh: AC Kamar 102">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Jenis Fasilitas</label>
+        <div class="relative">
+          <select id="selectFacilityType" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer">
+            <option value="Umum">Umum</option>
+            <option value="Kamar">Kamar</option>
+          </select>
+          <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-secondary pointer-events-none"></i>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Kondisi Saat Ini</label>
+        <div class="relative">
+          <select id="selectFacilityCondition" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer">
+            <option value="Baik">Baik</option>
+            <option value="Rusak">Rusak</option>
+            <option value="Perbaikan">Perbaikan</option>
+          </select>
+          <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-secondary pointer-events-none"></i>
+        </div>
+      </div>
+    </div>
+    <div class="p-6 border-t border-border flex gap-3">
+      <button onclick="document.getElementById('add-facility-modal').classList.add('hidden'); document.getElementById('add-facility-modal').classList.remove('flex')" class="flex-1 py-3 rounded-full border border-border font-semibold hover:bg-muted transition-colors cursor-pointer">Batal</button>
+      <button onclick="confirmAddFacility()" class="flex-1 py-3 rounded-full bg-primary text-white font-bold hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all cursor-pointer">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Announcement Modal -->
+<div id="add-announcement-modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl transform transition-all">
+    <div class="p-6 border-b border-border flex justify-between items-center">
+      <h3 class="font-bold text-lg">Buat Pengumuman</h3>
+      <button onclick="document.getElementById('add-announcement-modal').classList.add('hidden'); document.getElementById('add-announcement-modal').classList.remove('flex')" class="text-secondary hover:text-foreground cursor-pointer"><i data-lucide="x" class="size-6"></i></button>
+    </div>
+    <div class="p-6 flex flex-col gap-4">
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Judul Pengumuman</label>
+        <input type="text" id="inputAnnouncementTitle" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="Contoh: Pemadaman Listrik">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Isi Pengumuman</label>
+        <textarea id="inputAnnouncementContent" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all h-24 resize-none" placeholder="Tulis detail pengumuman..."></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Target Penerima</label>
+        <div class="relative">
+          <select id="selectAnnouncementTarget" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer">
+            <option>Semua Penghuni</option>
+            <option>Lantai 1</option>
+            <option>Lantai 2</option>
+          </select>
+          <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-secondary pointer-events-none"></i>
+        </div>
+      </div>
+    </div>
+    <div class="p-6 border-t border-border flex gap-3">
+      <button onclick="document.getElementById('add-announcement-modal').classList.add('hidden'); document.getElementById('add-announcement-modal').classList.remove('flex')" class="flex-1 py-3 rounded-full border border-border font-semibold hover:bg-muted transition-colors cursor-pointer">Batal</button>
+      <button onclick="document.getElementById('add-announcement-modal').classList.add('hidden'); document.getElementById('add-announcement-modal').classList.remove('flex'); showToast('Pengumuman diposting')" class="flex-1 py-3 rounded-full bg-primary text-white font-bold hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all cursor-pointer">Posting</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="add-user-modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl transform transition-all">
+    <div class="p-6 border-b border-border flex justify-between items-center">
+      <h3 class="font-bold text-lg">Tambah Pengguna Baru</h3>
+      <button onclick="document.getElementById('add-user-modal').classList.add('hidden'); document.getElementById('add-user-modal').classList.remove('flex')" class="text-secondary hover:text-foreground cursor-pointer"><i data-lucide="x" class="size-6"></i></button>
+    </div>
+    <div class="p-6 flex flex-col gap-4">
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Nama Lengkap</label>
+        <input type="text" id="inputUserName" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="Nama pengguna">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Email</label>
+        <input type="email" id="inputUserEmail" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none transition-all" placeholder="email@kosmanager.com">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-secondary mb-2">Role</label>
+        <div class="relative">
+          <select id="selectUserRole" class="w-full px-4 py-3 rounded-xl border border-border bg-muted/30 focus:bg-white focus:ring-2 focus:ring-primary/20 outline-none appearance-none cursor-pointer">
+            <option value="Staff">Staff</option>
+            <option value="Admin">Admin</option>
+            <option value="Owner">Owner</option>
+          </select>
+          <i data-lucide="chevron-down" class="absolute right-4 top-1/2 -translate-y-1/2 size-4 text-secondary pointer-events-none"></i>
+        </div>
+      </div>
+    </div>
+    <div class="p-6 border-t border-border flex gap-3">
+      <button onclick="document.getElementById('add-user-modal').classList.add('hidden'); document.getElementById('add-user-modal').classList.remove('flex')" class="flex-1 py-3 rounded-full border border-border font-semibold hover:bg-muted transition-colors cursor-pointer">Batal</button>
+      <button onclick="confirmAddUser()" class="flex-1 py-3 rounded-full bg-primary text-white font-bold hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all cursor-pointer">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Search Modal -->
+<div id="search-modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm">
+  <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[80vh] overflow-hidden shadow-2xl flex flex-col">
+    <div class="p-4 border-b border-border">
+      <div class="flex items-center gap-3 bg-muted rounded-xl px-4">
+        <i data-lucide="search" class="size-5 text-secondary"></i>
+        <input type="text" id="global-search-input" placeholder="Cari kamar, penyewa, atau menu..." class="flex-1 py-3 bg-transparent outline-none text-foreground" oninput="handleGlobalSearch(this.value)">
+        <button onclick="closeSearchModal()" class="p-1 bg-white rounded-lg border border-border text-xs font-bold text-secondary cursor-pointer">ESC</button>
+      </div>
+    </div>
+    <div class="p-4 overflow-y-auto max-h-[60vh]">
+      <p class="text-xs font-bold text-secondary uppercase mb-3 px-2">Hasil Pencarian</p>
+      <div id="search-results" class="flex flex-col gap-2">
+        <div class="text-center py-8 text-secondary text-sm">Ketik sesuatu untuk mencari...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- NAVIGATION LOGIC ---
+function switchPage(pageId, element) {
+  // Update sidebar active state
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.remove('active', 'bg-primary/10', 'text-primary', 'font-semibold');
+    el.classList.add('text-secondary', 'font-medium');
+    
+    // Ensure all icons revert to secondary color except the active one (logic handled by CSS classes mostly)
+    // but explicitly removing text-primary helps if lucide re-renders
+  });
+  
+  // Style clicked item
+  element.classList.add('active', 'bg-primary/10', 'text-primary', 'font-semibold');
+  element.classList.remove('text-secondary', 'font-medium');
+
+  // Hide sidebar on mobile after click
+  if (window.innerWidth < 1024) {
+    toggleSidebar();
+  }
+
+  // Update Page Title
+  const titles = {
+    'dashboard': 'Dashboard',
+    'rooms': 'Manajemen Kamar',
+    'tenants': 'Data Penyewa',
+    'payments': 'Pembayaran',
+    'reports': 'Laporan Keuangan',
+    'facilities': 'Manajemen Fasilitas',
+    'complaints': 'Pengaduan',
+    'announcements': 'Pengumuman',
+    'users': 'Manajemen Pengguna',
+    'settings': 'Pengaturan'
+  };
+  document.getElementById('page-title').textContent = titles[pageId] || 'Dashboard';
+
+  // Switch View Container
+  document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + pageId).classList.add('active');
+
+  // Re-init Lucide icons in new view
+  lucide.createIcons();
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  if (sb.classList.contains('-translate-x-full')) {
+    sb.classList.remove('-translate-x-full');
+    ov.classList.remove('hidden');
+  } else {
+    sb.classList.add('-translate-x-full');
+    ov.classList.add('hidden');
+  }
+}
+
+// --- DATA & CRUD LOGIC ---
+function confirmAddRoom() {
+  const no = document.getElementById('inputRoomNo').value;
+  const price = document.getElementById('inputRoomPrice').value;
+  const type = document.getElementById('selectRoomType').value;
+  
+  if(!no || !price) { showToast('Mohon lengkapi data!', 'error'); return; }
+
+  const tr = document.createElement('tr');
+  tr.className = "border-b border-border hover:bg-card-grey/50 transition-colors";
+  tr.setAttribute('data-item-id', no);
+  tr.setAttribute('data-status', 'kosong');
+  tr.setAttribute('data-searchable', no + ' ' + type);
+  tr.innerHTML = `
+    <td class="p-4 font-bold text-foreground">${no}</td>
+    <td class="p-4 text-sm">${type}</td>
+    <td class="p-4 text-sm font-medium">Rp ${parseInt(price).toLocaleString('id-ID')}</td>
+    <td class="p-4"><span class="bg-secondary/10 text-secondary px-3 py-1 rounded-full text-xs font-semibold">Kosong</span></td>
+    <td class="p-4 text-right">
+      <button onclick="openEditRoomModal(this)" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+      <button onclick="this.closest('tr').remove(); showToast('Kamar dihapus')" class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+    </td>
+  `;
+  document.getElementById('roomsTableBody').prepend(tr);
+  document.getElementById('add-room-modal').classList.add('hidden');
+  document.getElementById('add-room-modal').classList.remove('flex');
+  document.getElementById('inputRoomNo').value = '';
+  document.getElementById('inputRoomPrice').value = '';
+  showToast('Kamar berhasil ditambahkan!');
+  lucide.createIcons();
+}
+
+function confirmAddTenant() {
+  const name = document.getElementById('inputTenantName').value;
+  const contact = document.getElementById('inputTenantContact').value;
+  
+  if(!name) { showToast('Mohon isi nama penyewa!', 'error'); return; }
+
+  const tr = document.createElement('tr');
+  tr.className = "border-b border-border hover:bg-card-grey/50 transition-colors";
+  tr.setAttribute('data-item-id', 'new');
+  tr.setAttribute('data-status', 'lunas');
+  tr.setAttribute('data-searchable', name);
+  
+  const initials = name.substring(0,2).toUpperCase();
+  
+  tr.innerHTML = `
+    <td class="p-4">
+      <div class="flex items-center gap-3">
+        <div class="size-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">${initials}</div>
+        <span class="font-semibold text-foreground">${name}</span>
+      </div>
+    </td>
+    <td class="p-4 text-sm font-medium">103</td>
+    <td class="p-4 text-sm text-secondary hidden md:table-cell">${contact}</td>
+    <td class="p-4 text-sm text-secondary hidden lg:table-cell">Hari ini</td>
+    <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Lunas</span></td>
+    <td class="p-4 text-right">
+      <button class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="eye" class="size-4"></i></button>
+    </td>
+  `;
+  document.getElementById('tenantsTableBody').prepend(tr);
+  document.getElementById('add-tenant-modal').classList.add('hidden');
+  document.getElementById('add-tenant-modal').classList.remove('flex');
+  document.getElementById('inputTenantName').value = '';
+  document.getElementById('inputTenantContact').value = '';
+  showToast('Penyewa berhasil ditambahkan!');
+  lucide.createIcons();
+}
+
+function confirmAddFacility() {
+  const name = document.getElementById('inputFacilityName').value;
+  const type = document.getElementById('selectFacilityType').value;
+  const condition = document.getElementById('selectFacilityCondition').value;
+  
+  if(!name) { showToast('Mohon isi nama fasilitas!', 'error'); return; }
+
+  const tr = document.createElement('tr');
+  tr.className = "border-b border-border hover:bg-card-grey/50 transition-colors";
+  tr.setAttribute('data-condition', condition.toLowerCase());
+  tr.setAttribute('data-searchable', name);
+  
+  let icon = 'box';
+  if(name.toLowerCase().includes('wifi')) icon = 'wifi';
+  else if(name.toLowerCase().includes('ac')) icon = 'wind';
+  else if(name.toLowerCase().includes('tv')) icon = 'tv';
+  
+  let condClass = 'bg-success/10 text-success';
+  if(condition === 'Rusak') condClass = 'bg-error/10 text-error';
+  if(condition === 'Perbaikan') condClass = 'bg-warning/10 text-warning';
+
+  tr.innerHTML = `
+    <td class="p-4">
+      <div class="flex items-center gap-3">
+        <div class="size-9 rounded-full bg-primary/10 text-primary flex items-center justify-center"><i data-lucide="${icon}" class="size-4"></i></div>
+        <span class="font-semibold text-foreground">${name}</span>
+      </div>
+    </td>
+    <td class="p-4 text-sm text-secondary">${type}</td>
+    <td class="p-4"><span class="${condClass} px-3 py-1 rounded-full text-xs font-semibold">${condition}</span></td>
+    <td class="p-4"><span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-semibold">Aktif</span></td>
+    <td class="p-4 text-right">
+      <button onclick="showToast('Edit Mode')" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+      <button onclick="this.closest('tr').remove(); showToast('Fasilitas dihapus')" class="p-2 text-secondary hover:text-error transition-colors cursor-pointer"><i data-lucide="trash-2" class="size-4"></i></button>
+    </td>
+  `;
+  document.getElementById('facilitiesTableBody').prepend(tr);
+  document.getElementById('add-facility-modal').classList.add('hidden');
+  document.getElementById('add-facility-modal').classList.remove('flex');
+  document.getElementById('inputFacilityName').value = '';
+  showToast('Fasilitas berhasil ditambahkan!');
+  lucide.createIcons();
+}
+
+function confirmAddUser() {
+  const name = document.getElementById('inputUserName').value;
+  const email = document.getElementById('inputUserEmail').value;
+  const role = document.getElementById('selectUserRole').value;
+  
+  if(!name || !email) { showToast('Mohon lengkapi data pengguna!', 'error'); return; }
+
+  const tr = document.createElement('tr');
+  tr.className = "border-b border-border hover:bg-card-grey/50 transition-colors";
+  tr.setAttribute('data-role', role.toLowerCase());
+  tr.setAttribute('data-searchable', name + ' ' + email);
+  
+  const initials = name.substring(0,2).toUpperCase();
+  
+  let roleClass = 'bg-orange-100 text-orange-600';
+  if(role === 'Admin') roleClass = 'bg-purple-100 text-purple-600';
+  if(role === 'Owner') roleClass = 'bg-primary/10 text-primary';
+
+  tr.innerHTML = `
+    <td class="p-4">
+      <div class="flex items-center gap-3">
+        <div class="size-9 rounded-full bg-secondary/10 text-secondary flex items-center justify-center font-bold text-xs">${initials}</div>
+        <span class="font-semibold text-foreground">${name}</span>
+      </div>
+    </td>
+    <td class="p-4 text-sm text-secondary">${email}</td>
+    <td class="p-4"><span class="${roleClass} px-3 py-1 rounded-full text-xs font-bold uppercase">${role}</span></td>
+    <td class="p-4"><span class="bg-success/10 text-success px-3 py-1 rounded-full text-xs font-semibold">Aktif</span></td>
+    <td class="p-4 text-right">
+       <button onclick="showToast('Edit User')" class="p-2 text-secondary hover:text-primary transition-colors cursor-pointer"><i data-lucide="edit-3" class="size-4"></i></button>
+       <button onclick="showToast('User dinonaktifkan', 'warning')" class="p-2 text-secondary hover:text-error transition-colors cursor-pointer" title="Nonaktifkan"><i data-lucide="ban" class="size-4"></i></button>
+    </td>
+  `;
+  document.getElementById('usersTableBody').prepend(tr);
+  document.getElementById('add-user-modal').classList.add('hidden');
+  document.getElementById('add-user-modal').classList.remove('flex');
+  document.getElementById('inputUserName').value = '';
+  document.getElementById('inputUserEmail').value = '';
+  showToast('Pengguna berhasil ditambahkan!');
+  lucide.createIcons();
+}
+
+function deleteRoom(btn) {
+  if (confirm('Apakah Anda yakin ingin menghapus kamar ini?')) {
+    btn.closest('tr').remove();
+    showToast('Kamar dihapus');
+  }
+}
+
+// --- FILTERING ---
+function filterRooms() {
+  const search = document.getElementById('roomSearch').value.toLowerCase();
+  const status = document.getElementById('roomStatusFilter').value;
+  
+  document.querySelectorAll('#roomsTableBody tr').forEach(row => {
+    const text = row.dataset.searchable.toLowerCase();
+    const st = row.dataset.status;
+    const matchSearch = text.includes(search);
+    const matchStatus = status === 'all' || st === status;
+    row.style.display = (matchSearch && matchStatus) ? '' : 'none';
+  });
+}
+
+function filterTenants() {
+  const search = document.getElementById('tenantSearch').value.toLowerCase();
+  const status = document.getElementById('tenantStatusFilter').value;
+  
+  document.querySelectorAll('#tenantsTableBody tr').forEach(row => {
+    const text = row.dataset.searchable.toLowerCase();
+    const st = row.dataset.status;
+    const matchSearch = text.includes(search);
+    const matchStatus = status === 'all' || st === status;
+    row.style.display = (matchSearch && matchStatus) ? '' : 'none';
+  });
+}
+
+function filterFacilities() {
+  const search = document.getElementById('facilitySearch').value.toLowerCase();
+  const cond = document.getElementById('facilityConditionFilter').value;
+  
+  document.querySelectorAll('#facilitiesTableBody tr').forEach(row => {
+    const text = row.dataset.searchable.toLowerCase();
+    const rowCond = row.dataset.condition;
+    const matchSearch = text.includes(search);
+    const matchCond = cond === 'all' || rowCond === cond;
+    row.style.display = (matchSearch && matchCond) ? '' : 'none';
+  });
+}
+
+function filterComplaints() {
+  const search = document.getElementById('complaintSearch').value.toLowerCase();
+  const status = document.getElementById('complaintStatusFilter').value;
+  
+  document.querySelectorAll('#complaintsTableBody tr').forEach(row => {
+    const text = row.dataset.searchable.toLowerCase();
+    const st = row.dataset.status;
+    const matchSearch = text.includes(search);
+    const matchStatus = status === 'all' || st === status;
+    row.style.display = (matchSearch && matchStatus) ? '' : 'none';
+  });
+}
+
+function filterAnnouncements() {
+  const search = document.getElementById('announcementSearch').value.toLowerCase();
+  const status = document.getElementById('announcementStatusFilter').value;
+  
+  document.querySelectorAll('#announcementsTableBody tr').forEach(row => {
+    const text = row.dataset.searchable.toLowerCase();
+    const st = row.dataset.status;
+    const matchSearch = text.includes(search);
+    const matchStatus = status === 'all' || st === status;
+    row.style.display = (matchSearch && matchStatus) ? '' : 'none';
+  });
+}
+
+function filterUsers() {
+  const search = document.getElementById('userSearch').value.toLowerCase();
+  const role = document.getElementById('userRoleFilter').value;
+  
+  document.querySelectorAll('#usersTableBody tr').forEach(row => {
+    const text = row.dataset.searchable.toLowerCase();
+    const rowRole = row.dataset.role;
+    const matchSearch = text.includes(search);
+    const matchRole = role === 'all' || rowRole === role;
+    row.style.display = (matchSearch && matchRole) ? '' : 'none';
+  });
+}
+
+// --- GLOBAL SEARCH ---
+function openSearchModal() {
+  document.getElementById('search-modal').classList.remove('hidden');
+  document.getElementById('search-modal').classList.add('flex');
+  document.getElementById('global-search-input').focus();
+}
+function closeSearchModal() {
+  document.getElementById('search-modal').classList.add('hidden');
+  document.getElementById('search-modal').classList.remove('flex');
+}
+function handleGlobalSearch(val) {
+  const container = document.getElementById('search-results');
+  if(!val) { container.innerHTML = '<div class="text-center py-8 text-secondary text-sm">Ketik sesuatu...</div>'; return; }
+  
+  // Dummy results based on input
+  container.innerHTML = `
+    <div onclick="closeSearchModal(); switchPage('rooms', document.querySelectorAll('.nav-item')[1])" class="flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-all cursor-pointer">
+      <div class="size-10 bg-primary/10 rounded-xl flex items-center justify-center"><i data-lucide="bed-double" class="size-5 text-primary"></i></div>
+      <div class="flex-1"><p class="font-medium">Kamar ${val}</p><p class="text-xs text-secondary">Lihat detail kamar</p></div>
+    </div>
+    <div onclick="closeSearchModal(); switchPage('tenants', document.querySelectorAll('.nav-item')[2])" class="flex items-center gap-3 p-3 rounded-xl hover:bg-muted transition-all cursor-pointer">
+      <div class="size-10 bg-success/10 rounded-xl flex items-center justify-center"><i data-lucide="user" class="size-5 text-success"></i></div>
+      <div class="flex-1"><p class="font-medium">Penyewa "${val}"</p><p class="text-xs text-secondary">Cari di data penyewa</p></div>
+    </div>
+  `;
+  lucide.createIcons();
+}
+
+// --- TOAST NOTIFICATION ---
+function showToast(msg, type='success') {
+  const existing = document.getElementById('toast');
+  if(existing) existing.remove();
+  
+  const t = document.createElement('div');
+  t.id = 'toast';
+  const bg = type === 'error' ? 'bg-error' : 'bg-foreground';
+  t.className = `fixed bottom-4 right-4 ${bg} text-white px-6 py-3 rounded-xl z-[150] shadow-xl transform transition-all duration-300 translate-y-20 opacity-0 flex items-center gap-3 font-medium`;
+  t.innerHTML = `<span>${msg}</span>`;
+  
+  document.body.appendChild(t);
+  
+  // Animate in
+  requestAnimationFrame(() => {
+    t.classList.remove('translate-y-20', 'opacity-0');
+  });
+  
+  // Remove after 3s
+  setTimeout(() => {
+    t.classList.add('translate-y-20', 'opacity-0');
+    setTimeout(() => t.remove(), 300);
+  }, 3000);
+}
+
+// --- EDIT MODAL LOGIC ---
+let currentEditRow = null;
+
+function openEditRoomModal(btn) {
+  const row = btn.closest('tr');
+  currentEditRow = row;
+  const no = row.querySelector('td:nth-child(1)').innerText;
+  const type = row.querySelector('td:nth-child(2)').innerText;
+  const priceStr = row.querySelector('td:nth-child(3)').innerText;
+  const price = priceStr.replace(/\D/g, ''); 
+  
+  document.getElementById('editRoomNo').value = no;
+  document.getElementById('editRoomPrice').value = price;
+  
+  const typeSelect = document.getElementById('selectEditRoomType');
+  const typeOptions = typeSelect.options;
+  for(let i=0; i<typeOptions.length; i++) {
+    if(type.includes(typeOptions[i].text.split(' ')[0])) {
+       typeSelect.selectedIndex = i;
+       break;
+    }
+  }
+
+  const statusSelect = document.getElementById('selectEditRoomStatus');
+  const rowStatus = row.dataset.status;
+  if (rowStatus) {
+    statusSelect.value = rowStatus;
+  }
+
+  document.getElementById('edit-room-modal').classList.remove('hidden');
+  document.getElementById('edit-room-modal').classList.add('flex');
+}
+
+// --- INITIALIZATION ---
+document.addEventListener('DOMContentLoaded', () => {
+  lucide.createIcons();
+  
+  // Initialize Charts for Dashboard
+  const ctxIncome = document.getElementById('incomeChart')?.getContext('2d');
+  if(ctxIncome) {
+    new Chart(ctxIncome, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+        datasets: [{
+          label: 'Pemasukan (Juta)',
+          data: [25, 28, 24, 30, 32, 35],
+          borderColor: '#165DFF',
+          backgroundColor: 'rgba(22, 93, 255, 0.1)',
+          borderWidth: 3,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: '#F3F4F3' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  const ctxOcc = document.getElementById('occupancyChart')?.getContext('2d');
+  if(ctxOcc) {
+    new Chart(ctxOcc, {
+      type: 'doughnut',
+      data: {
+        labels: ['Terisi', 'Kosong'],
+        datasets: [{
+          data: [20, 4],
+          backgroundColor: ['#165DFF', '#EFF2F7'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '75%',
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  // Initialize Chart for Reports Page
+  const ctxReportsIncome = document.getElementById('reportsIncomeChart')?.getContext('2d');
+  if(ctxReportsIncome) {
+    new Chart(ctxReportsIncome, {
+      type: 'line',
+      data: {
+        labels: ['Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt'],
+        datasets: [{
+          label: 'Pemasukan (Juta)',
+          data: [42, 45, 48, 50, 52, 48.5],
+          borderColor: '#165DFF',
+          backgroundColor: 'rgba(22, 93, 255, 0.1)',
+          borderWidth: 3,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: false, grid: { color: '#F3F4F3' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // Handle ESC key for modals
+  document.addEventListener('keydown', function(e) { 
+    if (e.key === 'Escape') {
+      closeSearchModal();
+      document.getElementById('add-room-modal').classList.add('hidden');
+      document.getElementById('add-room-modal').classList.remove('flex');
+      document.getElementById('edit-room-modal').classList.add('hidden');
+      document.getElementById('edit-room-modal').classList.remove('flex');
+      document.getElementById('add-tenant-modal').classList.add('hidden');
+      document.getElementById('add-tenant-modal').classList.remove('flex');
+      document.getElementById('add-facility-modal').classList.add('hidden');
+      document.getElementById('add-facility-modal').classList.remove('flex');
+      document.getElementById('add-announcement-modal').classList.add('hidden');
+      document.getElementById('add-announcement-modal').classList.remove('flex');
+      document.getElementById('add-user-modal').classList.add('hidden');
+      document.getElementById('add-user-modal').classList.remove('flex');
+    }
+  });
+});
+</script>
+</body>
+</html>
